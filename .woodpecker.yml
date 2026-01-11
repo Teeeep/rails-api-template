@@ -1,0 +1,38 @@
+steps:
+  - name: setup
+    image: ruby:3.4.8
+    commands:
+      - bundle install --jobs 4
+
+  - name: rubocop
+    image: ruby:3.4.8
+    commands:
+      - bundle exec rubocop
+    depends_on:
+      - setup
+
+  - name: brakeman
+    image: ruby:3.4.8
+    commands:
+      - bundle exec brakeman --no-pager -q
+    depends_on:
+      - setup
+
+  - name: rspec
+    image: ruby:3.4.8
+    environment:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/test
+    commands:
+      - bundle exec rails db:create db:schema:load
+      - bundle exec rspec
+    depends_on:
+      - setup
+
+services:
+  - name: postgres
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: test

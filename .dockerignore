@@ -1,0 +1,10 @@
+.git
+.gitignore
+log/*
+tmp/*
+coverage/
+.rspec
+spec/
+.rubocop.yml
+.woodpecker.yml
+README.md
